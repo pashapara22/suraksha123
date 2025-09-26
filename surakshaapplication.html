@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suraksha - Your Safety Companion</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for UI elements -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom font and smooth scrolling */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+
+        html {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* A simple class to hide elements */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="bg-purple-900">
+
+    <div id="app-container">
+
+        <!-- Landing Screen -->
+        <div id="landing-screen" class="min-h-screen bg-gradient-to-br from-purple-900 via-pink-800 to-red-800 flex items-center justify-center p-4">
+            <div class="text-center">
+                <div class="mb-8">
+                    <div class="animate-pulse flex justify-center mb-4">
+                        <i data-lucide="shield" class="w-32 h-32 text-white"></i>
+                    </div>
+                    <h1 class="text-6xl font-bold text-white mb-2">Suraksha</h1>
+                    <p class="text-xl text-pink-100">Your Safety Companion</p>
+                </div>
+
+                <button id="start-app-btn" class="px-12 py-6 bg-white text-purple-900 rounded-full text-2xl font-bold hover:bg-pink-100 transform hover:scale-105 transition-all duration-300 shadow-2xl">
+                    Start
+                </button>
+
+                <div class="mt-8 text-pink-100 text-sm">
+                    <p>Women Safety Application</p>
+                    <p class="mt-2 opacity-75">Keeping you safe, always</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Application Screen (initially hidden) -->
+        <div id="main-screen" class="hidden min-h-screen bg-gradient-to-br from-purple-900 via-pink-800 to-red-800">
+            <div class="container mx-auto px-4 py-6">
+                <!-- Header -->
+                <header class="flex justify-between items-center mb-8">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="shield" class="w-10 h-10 text-white"></i>
+                        <h1 class="text-3xl font-bold text-white">Suraksha</h1>
+                    </div>
+                    <button id="profile-btn" class="p-3 bg-white/20 backdrop-blur rounded-full hover:bg-white/30 transition-all">
+                        <i data-lucide="user" class="w-6 h-6 text-white"></i>
+                    </button>
+                </header>
+
+                <!-- Location Status Card -->
+                <div class="max-w-2xl mx-auto mb-6">
+                    <div class="bg-white/95 backdrop-blur rounded-2xl shadow-xl p-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="map-pinned" class="w-5 h-5 text-purple-600"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700">Current Location</p>
+                                    <p id="location-display" class="text-xs text-gray-500">Location not available</p>
+                                </div>
+                            </div>
+                            <button id="refresh-location-btn" class="p-2 bg-purple-100 hover:bg-purple-200 rounded-lg transition-all">
+                                <i id="location-icon" data-lucide="locate" class="w-4 h-4 text-purple-600"></i>
+                            </button>
+                        </div>
+                        <div id="tracking-status" class="hidden mt-2 pt-2 border-t border-gray-100">
+                            <p class="text-xs text-green-600 flex items-center gap-1">
+                                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                                Live tracking enabled
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <main class="max-w-2xl mx-auto">
+                    <div class="bg-white/95 backdrop-blur rounded-3xl shadow-2xl p-6 sm:p-8">
+                        <h2 class="text-2xl font-bold text-purple-900 mb-6">Ride Details</h2>
+
+                        <div class="space-y-4">
+                            <!-- From Location -->
+                            <div>
+                                <label class="flex items-center gap-2 text-gray-700 font-medium mb-2">
+                                    <i data-lucide="map-pin" class="w-4 h-4"></i>From Location
+                                </label>
+                                <div class="flex gap-2">
+                                    <input id="from-location-input" type="text" class="flex-1 p-3 border-2 border-purple-200 rounded-xl focus:border-purple-500 outline-none" placeholder="Enter pickup location or use current">
+                                    <button id="use-current-as-from-btn" title="Use current location" class="px-4 py-3 bg-purple-100 hover:bg-purple-200 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                                        <i data-lucide="locate" class="w-5 h-5 text-purple-600"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- To Location -->
+                            <div>
+                                <label class="flex items-center gap-2 text-gray-700 font-medium mb-2">
+                                    <i data-lucide="navigation" class="w-4 h-4"></i>Drop Location
+                                </label>
+                                <div class="flex gap-2">
+                                    <input id="to-location-input" type="text" class="flex-1 p-3 border-2 border-purple-200 rounded-xl focus:border-purple-500 outline-none" placeholder="Enter destination">
+                                    <button id="use-current-as-to-btn" title="Use current location" class="px-4 py-3 bg-purple-100 hover:bg-purple-200 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                                        <i data-lucide="locate" class="w-5 h-5 text-purple-600"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Travel Time -->
+                            <div>
+                                <label class="flex items-center gap-2 text-gray-700 font-medium mb-2">
+                                    <i data-lucide="clock" class="w-4 h-4"></i>Traveling Time (minutes)
+                                </label>
+                                <input id="travel-time-input" type="number" class="w-full p-3 border-2 border-purple-200 rounded-xl focus:border-purple-500 outline-none" placeholder="Expected travel time in minutes">
+                            </div>
+                        </div>
+
+                        <!-- Timer Display -->
+                        <div id="timer-container" class="hidden mt-6 p-4 bg-gradient-to-r from-purple-100 to-pink-100 rounded-xl">
+                            <div class="text-center">
+                                <p class="text-sm text-gray-600 mb-2">Time Remaining (with 20% buffer)</p>
+                                <p id="timer-display" class="text-3xl font-bold text-purple-900">0:00</p>
+                                <p id="location-history-count" class="text-xs text-gray-500 mt-2"></p>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div id="action-buttons-container" class="mt-6">
+                            <button id="start-ride-btn" class="w-full py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-bold hover:from-purple-700 hover:to-pink-700 transition-all transform hover:scale-105">
+                                Start Ride
+                            </button>
+                            <button id="end-ride-btn" class="hidden w-full py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-bold hover:from-green-700 hover:to-emerald-700 transition-all transform hover:scale-105">
+                                End Ride
+                            </button>
+                        </div>
+
+                        <!-- System Log -->
+                        <div id="log-container" class="hidden mt-6 p-4 bg-red-50 border-2 border-red-200 rounded-xl">
+                            <h3 class="font-bold text-red-800 mb-3 flex items-center gap-2">
+                                <i data-lucide="phone" class="w-5 h-5"></i>Emergency System Log
+                            </h3>
+                            <div id="log-content" class="space-y-1 text-sm text-red-700 font-mono break-all"></div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Profile Modal -->
+        <div id="profile-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6">
+                    <header class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-purple-900">Profile & Emergency Contacts</h2>
+                        <button id="close-profile-btn" class="p-2 hover:bg-gray-100 rounded-full">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </header>
+                    <div class="space-y-4">
+                        <!-- Profile fields -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                            <input id="profile-name" type="text" class="w-full p-2 border rounded-lg" placeholder="Your name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                            <input id="profile-age" type="number" class="w-full p-2 border rounded-lg" placeholder="Your age">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Contact Number</label>
+                            <input id="profile-contact" type="tel" class="w-full p-2 border rounded-lg" placeholder="Your phone number">
+                        </div>
+
+                        <!-- Emergency Contacts -->
+                        <div class="pt-4 border-t">
+                            <h3 class="font-bold text-purple-900 mb-3">Emergency Contacts</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Parent 1</label>
+                                    <input id="profile-parent1" type="tel" class="w-full p-2 border rounded-lg" placeholder="Parent's phone number">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Parent 2</label>
+                                    <input id="profile-parent2" type="tel" class="w-full p-2 border rounded-lg" placeholder="Parent's phone number">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Guardian 1</label>
+                                    <input id="profile-guardian1" type="tel" class="w-full p-2 border rounded-lg" placeholder="Guardian's phone number">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Guardian 2</label>
+                                    <input id="profile-guardian2" type="tel" class="w-full p-2 border rounded-lg" placeholder="Guardian's phone number">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="save-profile-btn" class="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-bold hover:from-purple-700 hover:to-pink-700">
+                            Save Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Modals -->
+        <div id="alert-modal-1" class="hidden fixed inset-0 bg-black/70 backdrop-blur flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl p-8 max-w-sm w-full animate-pulse">
+                <i data-lucide="alert-triangle" class="w-16 h-16 mx-auto text-yellow-500 mb-4"></i>
+                <h2 class="text-2xl font-bold text-center mb-6">Are you safe?</h2>
+                <div id="alert1-location-container" class="hidden mb-4 p-3 bg-gray-50 rounded-lg text-center">
+                    <p class="text-xs text-gray-600">Current Location</p>
+                    <p id="alert1-location" class="text-sm font-mono"></p>
+                </div>
+                <div class="flex gap-4">
+                    <button data-response="safe" class="alert-response-btn flex-1 py-3 bg-green-500 text-white rounded-lg font-bold hover:bg-green-600 flex items-center justify-center gap-2">
+                        <i data-lucide="check" class="w-5 h-5"></i> Yes
+                    </button>
+                    <button data-response="unsafe" class="alert-response-btn flex-1 py-3 bg-red-500 text-white rounded-lg font-bold hover:bg-red-600 flex items-center justify-center gap-2">
+                        <i data-lucide="x" class="w-5 h-5"></i> No
+                    </button>
+                </div>
+                <p class="text-sm text-gray-500 text-center mt-4">Auto-escalation in 15 seconds...</p>
+            </div>
+        </div>
+
+        <div id="alert-modal-2" class="hidden fixed inset-0 bg-black/70 backdrop-blur flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl p-8 max-w-sm w-full">
+                <i data-lucide="alert-triangle" class="w-16 h-16 mx-auto text-orange-500 mb-4 animate-bounce"></i>
+                <h2 class="text-2xl font-bold text-center mb-4 text-orange-600">EMERGENCY ALERT</h2>
+                <p class="text-center text-gray-700 mb-4">Contact your emergency contacts now!</p>
+                <div id="alert2-action-container" class="space-y-2 mb-4"></div>
+                <button data-response="safe" class="alert-response-btn w-full py-3 bg-green-500 text-white rounded-lg font-bold hover:bg-green-600">
+                    I'm Safe - Cancel Alert
+                </button>
+                <p class="text-sm text-gray-500 text-center mt-4">Escalating to emergency services in 15 seconds...</p>
+            </div>
+        </div>
+
+        <div id="alert-modal-3" class="hidden fixed inset-0 bg-black/70 backdrop-blur flex items-center justify-center p-4 z-50">
+            <div class="bg-red-600 rounded-2xl p-8 max-w-sm w-full text-white">
+                <i data-lucide="alert-triangle" class="w-20 h-20 mx-auto mb-4 animate-pulse"></i>
+                <h2 class="text-3xl font-bold text-center mb-4">CRITICAL EMERGENCY</h2>
+                <p class="text-center mb-4">Contact emergency services immediately!</p>
+                <div id="alert3-action-container" class="space-y-2 mb-4"></div>
+                <button data-response="safe" class="alert-response-btn w-full mt-6 py-3 bg-white text-red-600 rounded-lg font-bold hover:bg-red-50">
+                    Cancel Emergency
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import {
+            initializeApp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            onAuthStateChanged,
+            signInWithCustomToken
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            setLogLevel
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // --- DUMMY CONFIG FOR STANDALONE ENVIRONMENTS ---
+        // This dummy config is added to prevent the "Firebase configuration is missing" error
+        // when running in a generic playground that doesn't provide the necessary credentials.
+        const dummyFirebaseConfig = {
+            apiKey: "AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            authDomain: "project-id.firebaseapp.com",
+            projectId: "project-id",
+            storageBucket: "project-id.appspot.com",
+            messagingSenderId: "1234567890",
+            appId: "1:1234567890:web:1234567890abcdef"
+        };
+
+        // --- GLOBAL VARIABLES (Provided by the environment) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : dummyFirebaseConfig;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+
+        // --- MAIN APP LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!firebaseConfig) {
+                console.error("Firebase config is not available.");
+                // This alert is now less likely to be triggered due to the dummy config.
+                alert("Application cannot start: Firebase configuration is missing.");
+                return;
+            }
+
+            // --- STATE MANAGEMENT ---
+            let appState = {
+                screen: 'landing',
+                rideActive: false,
+                showAlert: null,
+                timeRemaining: null,
+                simulatedCalls: [],
+                currentLocation: null,
+                locationError: null,
+                loadingLocation: false,
+                trackingLocation: false,
+                locationHistory: [],
+                rideDetails: {
+                    from: '',
+                    to: '',
+                    travelTime: ''
+                },
+                profile: {
+                    name: '',
+                    age: '',
+                    contact: '',
+                    parent1: '',
+                    parent2: '',
+                    guardian1: '',
+                    guardian2: ''
+                },
+                isAuthReady: false,
+                userId: null
+            };
+
+            // --- DOM ELEMENT REFERENCES ---
+            const landingScreen = document.getElementById('landing-screen');
+            const mainScreen = document.getElementById('main-screen');
+            const startAppBtn = document.getElementById('start-app-btn');
+            const profileBtn = document.getElementById('profile-btn');
+            const locationDisplay = document.getElementById('location-display');
+            const refreshLocationBtn = document.getElementById('refresh-location-btn');
+            const locationIcon = document.getElementById('location-icon');
+            const trackingStatus = document.getElementById('tracking-status');
+            const fromInput = document.getElementById('from-location-input');
+            const toInput = document.getElementById('to-location-input');
+            const travelTimeInput = document.getElementById('travel-time-input');
+            const useCurrentFromBtn = document.getElementById('use-current-as-from-btn');
+            const useCurrentToBtn = document.getElementById('use-current-as-to-btn');
+            const startRideBtn = document.getElementById('start-ride-btn');
+            const endRideBtn = document.getElementById('end-ride-btn');
+            const timerContainer = document.getElementById('timer-container');
+            const timerDisplay = document.getElementById('timer-display');
+            const locationHistoryCount = document.getElementById('location-history-count');
+            const logContainer = document.getElementById('log-container');
+            const logContent = document.getElementById('log-content');
+            const profileModal = document.getElementById('profile-modal');
+            const closeProfileBtn = document.getElementById('close-profile-btn');
+            const saveProfileBtn = document.getElementById('save-profile-btn');
+            const profileInputs = {
+                name: document.getElementById('profile-name'),
+                age: document.getElementById('profile-age'),
+                contact: document.getElementById('profile-contact'),
+                parent1: document.getElementById('profile-parent1'),
+                parent2: document.getElementById('profile-parent2'),
+                guardian1: document.getElementById('profile-guardian1'),
+                guardian2: document.getElementById('profile-guardian2')
+            };
+            const alertModals = {
+                first: document.getElementById('alert-modal-1'),
+                second: document.getElementById('alert-modal-2'),
+                third: document.getElementById('alert-modal-3')
+            };
+
+            // --- TIMERS & WATCHERS ---
+            let rideTimerInterval = null;
+            let alertEscalationTimeout = null;
+            let locationWatchId = null;
+
+            // --- FIREBASE INITIALIZATION ---
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+            setLogLevel('debug');
+
+            // --- UI UPDATE FUNCTION ---
+            const updateUI = () => {
+                landingScreen.classList.toggle('hidden', appState.screen !== 'landing');
+                mainScreen.classList.toggle('hidden', appState.screen !== 'main');
+
+                if (appState.currentLocation) {
+                    const {
+                        lat,
+                        lng,
+                        accuracy
+                    } = appState.currentLocation;
+                    locationDisplay.innerHTML = `${lat.toFixed(6)}, ${lng.toFixed(6)} <span class="ml-2">±${Math.round(accuracy)}m</span>`;
+                    useCurrentFromBtn.disabled = false;
+                    useCurrentToBtn.disabled = false;
+                } else {
+                    locationDisplay.textContent = appState.locationError || 'Location not available';
+                    useCurrentFromBtn.disabled = true;
+                    useCurrentToBtn.disabled = true;
+                }
+
+                if (appState.loadingLocation) {
+                    locationIcon.setAttribute('data-lucide', 'loader');
+                    locationIcon.classList.add('animate-spin');
+                } else {
+                    locationIcon.setAttribute('data-lucide', 'locate');
+                    locationIcon.classList.remove('animate-spin');
+                }
+
+                fromInput.disabled = appState.rideActive;
+                toInput.disabled = appState.rideActive;
+                travelTimeInput.disabled = appState.rideActive;
+                startRideBtn.classList.toggle('hidden', appState.rideActive);
+                endRideBtn.classList.toggle('hidden', !appState.rideActive);
+                trackingStatus.classList.toggle('hidden', !appState.trackingLocation);
+
+                if (appState.rideActive && appState.timeRemaining !== null) {
+                    timerContainer.classList.remove('hidden');
+                    timerDisplay.textContent = formatTime(appState.timeRemaining);
+                    locationHistoryCount.textContent = `${appState.locationHistory.length} location updates recorded`;
+                } else {
+                    timerContainer.classList.add('hidden');
+                }
+
+                if (appState.simulatedCalls.length > 0) {
+                    logContainer.classList.remove('hidden');
+                    logContent.innerHTML = appState.simulatedCalls.map(call => `<div>${call}</div>`).join('');
+                } else {
+                    logContainer.classList.add('hidden');
+                }
+
+                Object.values(alertModals).forEach(modal => modal.classList.add('hidden'));
+                if (appState.showAlert) {
+                    alertModals[appState.showAlert].classList.remove('hidden');
+                    if (appState.currentLocation) {
+                        const locText = `${appState.currentLocation.lat.toFixed(6)}, ${appState.currentLocation.lng.toFixed(6)}`;
+                        document.getElementById(`alert1-location-container`).classList.remove('hidden');
+                        document.getElementById(`alert1-location`).textContent = locText;
+                    }
+                }
+
+                lucide.createIcons();
+            };
+
+            // --- HELPER FUNCTIONS ---
+            const formatTime = (seconds) => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            };
+
+            // --- DATA PERSISTENCE FUNCTIONS (Fallback to localStorage) ---
+            const loadProfile = async () => {
+                // If using the dummy config or auth isn't ready, use localStorage
+                if (firebaseConfig === dummyFirebaseConfig) {
+                    console.log("Loading profile from localStorage.");
+                    const savedProfile = localStorage.getItem('surakshaProfile');
+                    if (savedProfile) {
+                        appState.profile = JSON.parse(savedProfile);
+                        console.log("Profile loaded from localStorage.");
+                    } else {
+                        console.log("No profile found in localStorage.");
+                    }
+                    return; // Exit after loading from localStorage
+                }
+
+                // Otherwise, use Firestore if a user is available
+                if (!appState.userId) return;
+                console.log("Loading profile from Firestore.");
+                try {
+                    const docRef = doc(db, `artifacts/${appId}/users/${appState.userId}/profile`, 'userData');
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) {
+                        appState.profile = docSnap.data();
+                        console.log("Profile loaded successfully from Firestore.");
+                    } else {
+                        console.log("No profile found in Firestore for this user.");
+                    }
+                } catch (error) {
+                    console.error("Error loading profile from Firestore:", error);
+                }
+            };
+
+            const saveProfile = async () => {
+                const profileData = {};
+                for (const key in profileInputs) {
+                    profileData[key] = profileInputs[key].value;
+                }
+                appState.profile = profileData; // Update local state immediately
+
+                // If using the dummy config, use localStorage
+                if (firebaseConfig === dummyFirebaseConfig) {
+                    console.log("Saving profile to localStorage.");
+                    localStorage.setItem('surakshaProfile', JSON.stringify(profileData));
+                    alert('Profile saved locally!');
+                    profileModal.classList.add('hidden');
+                    return; // Exit after saving to localStorage
+                }
+
+                // Otherwise, use Firestore (if user is available)
+                if (!appState.userId) {
+                    console.warn("Cannot save to Firestore: User not authenticated.");
+                    alert('Could not save profile to the cloud. Please try again later.');
+                    return;
+                }
+
+                console.log("Saving profile to Firestore.");
+                try {
+                    const docRef = doc(db, `artifacts/${appId}/users/${appState.userId}/profile`, 'userData');
+                    await setDoc(docRef, profileData, {
+                        merge: true
+                    });
+                    alert('Profile saved successfully to the cloud!');
+                    profileModal.classList.add('hidden');
+                } catch (error) {
+                    console.error("Error saving profile to Firestore:", error);
+                    alert('Failed to save profile. Please try again.');
+                }
+            };
+
+            // --- CORE LOGIC FUNCTIONS ---
+            const getCurrentLocation = () => {
+                appState.loadingLocation = true;
+                appState.locationError = null;
+                updateUI();
+
+                if (!navigator.geolocation) {
+                    appState.locationError = 'Geolocation is not supported.';
+                    appState.loadingLocation = false;
+                    updateUI();
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        appState.currentLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude,
+                            accuracy: position.coords.accuracy,
+                            timestamp: new Date().toLocaleTimeString()
+                        };
+                        appState.loadingLocation = false;
+                        if (!fromInput.value) {
+                            fromInput.value = `${appState.currentLocation.lat.toFixed(6)}, ${appState.currentLocation.lng.toFixed(6)}`;
+                            appState.rideDetails.from = fromInput.value;
+                        }
+                        updateUI();
+                    },
+                    (error) => {
+                        appState.loadingLocation = false;
+                        switch (error.code) {
+                            case error.PERMISSION_DENIED:
+                                appState.locationError = 'Location permission denied.';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                appState.locationError = 'Location unavailable.';
+                                break;
+                            case error.TIMEOUT:
+                                appState.locationError = 'Location request timed out.';
+                                break;
+                            default:
+                                appState.locationError = 'An unknown error occurred.';
+                        }
+                        updateUI();
+                    }, {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            };
+
+            const startRide = () => {
+                appState.rideDetails.from = fromInput.value;
+                appState.rideDetails.to = toInput.value;
+                appState.rideDetails.travelTime = travelTimeInput.value;
+
+                if (!appState.rideDetails.from || !appState.rideDetails.to || !appState.rideDetails.travelTime) {
+                    alert('Please fill in all ride details.');
+                    return;
+                }
+
+                const travelMinutes = parseInt(appState.rideDetails.travelTime);
+                const bufferTime = travelMinutes * 1.2;
+                appState.timeRemaining = bufferTime * 60;
+                appState.rideActive = true;
+                appState.trackingLocation = true;
+                appState.locationHistory = [];
+                appState.simulatedCalls = [];
+
+                rideTimerInterval = setInterval(() => {
+                    appState.timeRemaining--;
+                    if (appState.timeRemaining <= 0) {
+                        clearInterval(rideTimerInterval);
+                        appState.timeRemaining = 0;
+                        triggerFirstAlert();
+                    }
+                    updateUI();
+                }, 1000);
+
+                if (navigator.geolocation) {
+                    locationWatchId = navigator.geolocation.watchPosition(
+                        (position) => {
+                            const newLocation = {
+                                lat: position.coords.latitude,
+                                lng: position.coords.longitude,
+                                accuracy: position.coords.accuracy,
+                                timestamp: new Date().toLocaleTimeString()
+                            };
+                            appState.currentLocation = newLocation;
+                            appState.locationHistory.push(newLocation);
+                            updateUI();
+                        },
+                        (error) => console.error('Location tracking error:', error), {
+                            enableHighAccuracy: true,
+                            timeout: 5000,
+                            maximumAge: 0
+                        }
+                    );
+                }
+                updateUI();
+            };
+
+            const endRide = () => {
+                clearInterval(rideTimerInterval);
+                clearTimeout(alertEscalationTimeout);
+                if (locationWatchId) navigator.geolocation.clearWatch(locationWatchId);
+
+                const endMessage = appState.currentLocation ?
+                    `✅ Ride ended safely at ${new Date().toLocaleTimeString()} | Location: ${appState.currentLocation.lat.toFixed(6)}, ${appState.currentLocation.lng.toFixed(6)}` :
+                    `✅ Ride ended safely at ${new Date().toLocaleTimeString()}`;
+
+                appState.rideActive = false;
+                appState.trackingLocation = false;
+                appState.timeRemaining = null;
+                appState.showAlert = null;
+                appState.simulatedCalls = [endMessage];
+                updateUI();
+            };
+
+            const triggerFirstAlert = () => {
+                appState.showAlert = 'first';
+                updateUI();
+                alertEscalationTimeout = setTimeout(() => {
+                    if (appState.showAlert === 'first') triggerSecondAlert();
+                }, 15000);
+            };
+
+            const triggerSecondAlert = () => {
+                clearTimeout(alertEscalationTimeout);
+                appState.showAlert = 'second';
+                const locationData = appState.currentLocation ? `My current location is https://www.google.com/maps?q=${appState.currentLocation.lat},${appState.currentLocation.lng}` : "I may be in trouble.";
+                const message = encodeURIComponent(`EMERGENCY! This is an automated alert from Suraksha. ${appState.profile.name || 'The user'} has not checked in and may need help. ${locationData}`);
+
+                const actionContainer = document.getElementById('alert2-action-container');
+                actionContainer.innerHTML = '';
+
+                const contacts = {
+                    "Parent 1": appState.profile.parent1,
+                    "Parent 2": appState.profile.parent2,
+                    "Guardian 1": appState.profile.guardian1,
+                    "Guardian 2": appState.profile.guardian2,
+                };
+
+                appState.simulatedCalls = ['📞 LEVEL 2: Preparing messages for emergency contacts.'];
+
+                for (const [name, number] of Object.entries(contacts)) {
+                    if (number) {
+                        const btn = document.createElement('a');
+                        btn.href = `https://wa.me/${number}?text=${message}`;
+                        btn.target = "_blank";
+                        btn.className = "block w-full text-center py-2 bg-green-500 text-white rounded-lg font-bold hover:bg-green-600";
+                        btn.textContent = `Message ${name} on WhatsApp`;
+                        actionContainer.appendChild(btn);
+                        appState.simulatedCalls.push(`Prepared WhatsApp message for ${name} (${number})`);
+                    }
+                }
+
+                updateUI();
+                alertEscalationTimeout = setTimeout(() => {
+                    if (appState.showAlert === 'second') triggerThirdAlert();
+                }, 15000);
+            };
+
+            const triggerThirdAlert = () => {
+                clearTimeout(alertEscalationTimeout);
+                appState.showAlert = 'third';
+
+                const actionContainer = document.getElementById('alert3-action-container');
+                actionContainer.innerHTML = '';
+
+                appState.simulatedCalls.push('🚨 LEVEL 3: Preparing calls for emergency services and contacts.');
+
+                const emergencyBtn = document.createElement('a');
+                emergencyBtn.href = `tel:100`;
+                emergencyBtn.className = "block w-full text-center py-3 bg-red-700 border border-white text-white rounded-lg font-bold hover:bg-red-800";
+                emergencyBtn.textContent = `CALL EMERGENCY (100)`;
+                actionContainer.appendChild(emergencyBtn);
+                appState.simulatedCalls.push(`Prepared call to Emergency Services (100)`);
+
+                const contacts = {
+                    "Parent 1": appState.profile.parent1,
+                    "Parent 2": appState.profile.parent2,
+                    "Guardian 1": appState.profile.guardian1,
+                    "Guardian 2": appState.profile.guardian2,
+                };
+
+                for (const [name, number] of Object.entries(contacts)) {
+                    if (number) {
+                        const btn = document.createElement('a');
+                        btn.href = `tel:${number}`;
+                        btn.className = "block w-full text-center py-2 bg-red-700 border border-white text-white rounded-lg font-bold hover:bg-red-800";
+                        btn.textContent = `Call ${name}`;
+                        actionContainer.appendChild(btn);
+                        appState.simulatedCalls.push(`Prepared call for ${name} (${number})`);
+                    }
+                }
+                updateUI();
+            };
+
+            const handleAlertResponse = (response) => {
+                clearTimeout(alertEscalationTimeout);
+                if (response === 'safe') {
+                    endRide();
+                } else if (response === 'unsafe') {
+                    triggerSecondAlert();
+                }
+            };
+
+            // --- EVENT LISTENERS ---
+            startAppBtn.addEventListener('click', () => {
+                appState.screen = 'main';
+                getCurrentLocation();
+                updateUI();
+            });
+
+            refreshLocationBtn.addEventListener('click', getCurrentLocation);
+
+            useCurrentFromBtn.addEventListener('click', () => {
+                if (appState.currentLocation) {
+                    const locText = `${appState.currentLocation.lat.toFixed(6)}, ${appState.currentLocation.lng.toFixed(6)}`;
+                    fromInput.value = locText;
+                }
+            });
+            useCurrentToBtn.addEventListener('click', () => {
+                if (appState.currentLocation) {
+                    const locText = `${appState.currentLocation.lat.toFixed(6)}, ${appState.currentLocation.lng.toFixed(6)}`;
+                    toInput.value = locText;
+                }
+            });
+
+            startRideBtn.addEventListener('click', startRide);
+            endRideBtn.addEventListener('click', endRide);
+
+            profileBtn.addEventListener('click', () => {
+                for (const key in profileInputs) {
+                    profileInputs[key].value = appState.profile[key] || '';
+                }
+                profileModal.classList.remove('hidden');
+            });
+            closeProfileBtn.addEventListener('click', () => profileModal.classList.add('hidden'));
+            saveProfileBtn.addEventListener('click', saveProfile);
+
+            document.querySelectorAll('.alert-response-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => handleAlertResponse(e.currentTarget.dataset.response));
+            });
+
+            // --- AUTHENTICATION & INITIALIZATION ---
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    console.log("User is signed in:", user.uid);
+                    appState.userId = user.uid;
+                    appState.isAuthReady = true;
+                    await loadProfile();
+                    updateUI();
+                } else {
+                    console.log("No user signed in, attempting to sign in.");
+                    // In a dummy environment, we load the local profile immediately.
+                    if (firebaseConfig === dummyFirebaseConfig) {
+                        await loadProfile();
+                        updateUI();
+                    }
+                    try {
+                        if (initialAuthToken) {
+                            await signInWithCustomToken(auth, initialAuthToken);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    } catch (error) {
+                        console.error("Authentication failed:", error);
+                    }
+                }
+            });
+
+            // Initial UI render
+            updateUI();
+        });
+    </script>
+</body>
+
+</html>
